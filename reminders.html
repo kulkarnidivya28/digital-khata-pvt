@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% from "macros.html" import csrf with context %}{% block title %}Reminders{% endblock %}
+{% block content %}
+<h1>Reminders</h1>
+<p class="muted">Opening WhatsApp does not prove delivery. After you send the message, mark it as sent. Prepare new reminders from the <a href="{{ url_for('due_list') }}">due list</a>.</p>
+<form class="filters" method="get"><select name="status"><option value="">All</option>{% for x in ['Prepared','Sent','Failed'] %}<option {{ 'selected' if s==x }}>{{ x }}</option>{% endfor %}</select><button class="btn">Filter</button></form>
+<div class="card tw"><table><tr><th>Date</th><th>Customer</th><th>Type</th><th class="r">Amount</th><th>Status</th><th>Actions</th></tr>
+{% for r in rows %}<tr><td>{{ r.reminder_date[:10]|dmy }} {{ r.reminder_date[11:16] }}</td><td><a href="{{ url_for('statement', cid=r.customer_id) }}">{{ r.name }}</a></td><td>{{ r.type }}</td><td class="r">{{ r.amount|money }}</td><td>{{ r.status }}</td>
+<td class="acts"><details><summary>Message</summary><pre>{{ r.message }}</pre></details>
+<a class="btn sm" target="_blank" rel="noopener" href="{{ (r.mobile|wa(r.message)) if r.type=='WhatsApp' else (r.mobile|sms(r.message)) }}">Open {{ r.type }}</a>
+{% if r.status=='Prepared' %}{% for st in ['Sent','Failed'] %}<form method="post" action="{{ url_for('reminder_status', rid=r.id) }}" class="inline">{{ csrf() }}<input type="hidden" name="status" value="{{ st }}"><button class="btn sm">Mark {{ st|lower }}</button></form>{% endfor %}{% endif %}</td></tr>
+{% else %}<tr><td colspan="6" class="muted">No reminders yet.</td></tr>{% endfor %}</table></div>
+{% endblock %}

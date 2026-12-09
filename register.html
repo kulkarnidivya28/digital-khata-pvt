@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% from "macros.html" import csrf with context %}{% block title %}Register{% endblock %}
+{% block content %}
+<div class="card narrow"><h1>Create your shop account</h1>
+<form method="post">{{ csrf() }}
+<label>Shop name<input name="shop_name" required maxlength="80" value="{{ f.get('shop_name','') }}"></label>
+<label>Owner name<input name="owner_name" required maxlength="80" value="{{ f.get('owner_name','') }}"></label>
+<label>Mobile number<input name="mobile" required inputmode="numeric" maxlength="14" value="{{ f.get('mobile','') }}"></label>
+<label>Email<input type="email" name="email" required value="{{ f.get('email','') }}"></label>
+<label>Shop address (optional)<input name="address" maxlength="200" value="{{ f.get('address','') }}"></label>
+<label>Password (min 8 characters)<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+<label>Confirm password<input type="password" name="confirm" required minlength="8" autocomplete="new-password"></label>
+<button class="btn primary">Create account</button></form>
+<p class="muted">Already registered? <a href="{{ url_for('login') }}">Log in</a></p></div>
+{% endblock %}

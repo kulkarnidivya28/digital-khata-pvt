@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% from "macros.html" import csrf, badge with context %}{% block title %}Due list{% endblock %}
+{% block content %}
+<div class="bar"><h1>Due list</h1><div class="card stat red inline-stat"><span>Total pending</span><b>{{ total|money }}</b></div></div>
+<form class="filters" method="get"><input name="q" value="{{ q }}" placeholder="Search name or mobile" aria-label="Search">
+<select name="f"><option value="">All pending</option>{% for k,l in [('Overdue','Overdue'),('Due Today','Due today'),('Not Due','Not due'),('partial','Partially paid')] %}<option value="{{ k }}" {{ 'selected' if fl==k }}>{{ l }}</option>{% endfor %}</select>
+<select name="sort">{% for k,l in [('days','Most overdue first'),('amount','Highest amount'),('name','Name')] %}<option value="{{ k }}" {{ 'selected' if sort==k }}>{{ l }}</option>{% endfor %}</select><button class="btn">Apply</button></form>
+<div class="card tw">{% if custs %}<table><tr><th>Customer</th><th>Mobile</th><th class="r">Pending</th><th class="r">Overdue</th><th>Due date</th><th>Days overdue</th><th>Status</th><th>Last reminder</th><th>Remind</th></tr>
+{% for c in custs %}{% set lr = last.get(c.id) %}<tr><td><a href="{{ url_for('statement', cid=c.id) }}">{{ c.name }}</a></td><td>{{ c.mobile }}</td>
+<td class="r neg">{{ c.balance|money }}</td><td class="r">{{ c.overdue_amount|money if c.overdue_amount else '' }}</td><td>{{ c.open[0].due|dmy }}</td>
+<td>{{ c.overdue_days or '' }}</td><td>{{ badge(c.due_status) }}{% if c.partial %} <span class="badge b-partial">Partial</span>{% endif %}</td><td>{{ lr[:10]|dmy if lr else '-' }}</td>
+<td class="acts">{% for t in ['WhatsApp','SMS'] %}<form method="post" action="{{ url_for('reminder_prepare', cid=c.id) }}" class="inline"
+{% if lr and lr > cutoff %}data-confirm="Already reminded recently. Remind again?"{% endif %}>{{ csrf() }}<input type="hidden" name="type" value="{{ t }}">
+{% if lr and lr > cutoff %}<input type="hidden" name="force" value="1">{% endif %}<button class="btn sm">{{ t }}</button></form>{% endfor %}</td></tr>{% endfor %}</table>
+{% else %}<p class="muted">Nobody matches. Customers with pending balances appear here automatically.</p>{% endif %}</div>
+{% endblock %}

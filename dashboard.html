@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% from "macros.html" import badge with context %}{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<div class="grid big">
+  <div class="card stat red"><span>Total outstanding</span><b>{{ owed|money }}</b></div>
+  <div class="card stat red"><span>Overdue amount ({{ overdue_n }} customer{{ '' if overdue_n==1 else 's' }})</span><b>{{ overdue_amt|money }}</b></div>
+  <div class="card stat green"><span>Collected today</span><b>{{ today_coll|money }}</b></div>
+</div>
+<div class="grid">
+  <div class="card stat"><span>Customers</span><b>{{ n }}</b></div>
+  <div class="card stat"><span>Total credit given</span><b>{{ given|money }}</b></div>
+  <div class="card stat"><span>Total payments received</span><b>{{ received|money }}</b></div>
+  <div class="card stat"><span>Advance held</span><b>{{ advance|money }}</b></div>
+</div>
+<div class="grid two" id="charts" data-charts='{{ charts|tojson }}'>
+  <div class="card"><h2>Credit vs payments</h2><div class="chartbox"><canvas id="c1"></canvas></div></div>
+  <div class="card"><h2>Last 6 months</h2><div class="chartbox"><canvas id="c2"></canvas></div></div>
+  <div class="card"><h2>Highest outstanding</h2><div class="chartbox"><canvas id="c3"></canvas></div></div>
+  <div class="card"><h2>Due status</h2><div class="chartbox"><canvas id="c4"></canvas></div></div>
+</div>
+<div class="card"><h2>Recent transactions</h2>
+{% if recent %}<div class="tw"><table><tr><th>Date</th><th>Customer</th><th>Type</th><th class="r">Amount</th><th>Description</th></tr>
+{% for r in recent %}<tr><td>{{ r.txn_date|dmy }}</td><td><a href="{{ url_for('statement', cid=r.customer_id) }}">{{ r.name }}</a></td><td>{{ r.type }}</td>
+<td class="r {{ 'pos' if r.effect==-1 else 'neg' }}">{{ r.amount|money }}</td><td>{{ r.description }}</td></tr>{% endfor %}</table></div>
+{% else %}<p class="muted">No transactions yet. <a href="{{ url_for('txn_new', type='credit') }}">Add the first credit entry</a>.</p>{% endif %}</div>
+{% endblock %}
+{% block scripts %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>{% endblock %}

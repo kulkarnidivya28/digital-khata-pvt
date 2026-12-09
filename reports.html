@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Reports{% endblock %}
+{% block content %}
+<h1>Reports</h1>
+<form class="filters" method="get" id="repform">
+<select name="kind" required>{% for k,l in [('daily','Daily transactions'),('monthly','Monthly transactions'),('collection','Payment collection'),('transactions','Transactions (date range)'),('outstanding','Customer-wise outstanding'),('overdue','Overdue customers')] %}<option value="{{ k }}" {{ 'selected' if a.get('kind')==k }}>{{ l }}</option>{% endfor %}</select>
+<input type="date" name="date" value="{{ a.get('date','') }}" aria-label="Day (daily)"><input type="month" name="month" value="{{ a.get('month','') }}" aria-label="Month (monthly)">
+<input type="date" name="from" value="{{ a.get('from','') }}" aria-label="From"><input type="date" name="to" value="{{ a.get('to','') }}" aria-label="To">
+<button class="btn primary">Show</button>{% if data %}<button class="btn" name="csv" value="1">Download CSV</button><button class="btn" type="button" id="printbtn">Print / save as PDF</button>{% endif %}</form>
+<p class="muted">Daily uses the day field, monthly the month field, collection and date-range reports use from/to. Blank fields default to today or this month.</p>
+{% if data %}<div class="card tw"><h2>{{ data[0] }}</h2><table><tr>{% for h in data[1] %}<th>{{ h }}</th>{% endfor %}</tr>
+{% for r in data[2] %}<tr>{% for v in r %}<td>{{ v }}</td>{% endfor %}</tr>{% else %}<tr><td colspan="{{ data[1]|length }}" class="muted">Nothing to report.</td></tr>{% endfor %}</table></div>{% endif %}
+{% endblock %}

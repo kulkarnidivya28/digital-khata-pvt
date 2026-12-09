@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Transactions{% endblock %}
+{% block content %}
+<h1>Transactions</h1>
+<form class="filters" method="get"><select name="kind"><option value="">All</option><option value="credit" {{ 'selected' if a.get('kind')=='credit' }}>Credits</option><option value="payment" {{ 'selected' if a.get('kind')=='payment' }}>Payments</option></select>
+<input type="date" name="from" value="{{ a.get('from','') }}" aria-label="From"><input type="date" name="to" value="{{ a.get('to','') }}" aria-label="To"><button class="btn">Filter</button></form>
+<div class="card tw"><table><tr><th>Date</th><th>ID</th><th>Customer</th><th>Type</th><th class="r">Credit</th><th class="r">Payment</th><th>Description</th></tr>
+{% for r in rows %}<tr><td>{{ r.txn_date|dmy }}</td><td>{{ r.id|txn_code }}</td><td><a href="{{ url_for('statement', cid=r.customer_id) }}">{{ r.name }}</a></td><td>{{ r.type }}</td>
+<td class="r neg">{{ r.amount|money if r.effect==1 }}</td><td class="r pos">{{ r.amount|money if r.effect==-1 }}</td><td>{{ r.description }}</td></tr>
+{% else %}<tr><td colspan="7" class="muted">No transactions found.</td></tr>{% endfor %}</table></div>
+<p class="muted">Showing up to 300 latest entries. Use Reports for full CSV exports.</p>
+{% endblock %}

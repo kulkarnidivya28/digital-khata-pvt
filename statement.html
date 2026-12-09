@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% from "macros.html" import csrf, badge with context %}{% block title %}Statement - {{ c.name }}{% endblock %}
+{% block content %}
+<div class="bar"><h1>{{ c.name }} <small class="muted">{{ c.code }} · {{ c.mobile }}</small></h1>
+<div class="acts"><a class="btn primary" href="{{ url_for('txn_new', type='credit', customer_id=c.id) }}">Add credit</a>
+<a class="btn green" href="{{ url_for('txn_new', type='payment', customer_id=c.id) }}">Record payment</a>
+<a class="btn" href="{{ url_for('statement_pdf', cid=c.id, **a) }}">PDF</a><button class="btn" type="button" id="printbtn">Print</button></div></div>
+<div class="grid">
+<div class="card stat"><span>Opening balance</span><b>{{ c.opening_balance|money }}</b></div>
+<div class="card stat"><span>Total credit</span><b>{{ c.given|money }}</b></div>
+<div class="card stat"><span>Total payments</span><b>{{ c.received|money }}</b></div>
+<div class="card stat {{ 'red' if c.balance>0 else 'green' }}"><span>{{ 'Advance held' if c.balance<0 else 'Outstanding' }}</span><b>{{ (c.balance|abs)|money }}</b></div></div>
+<p>{{ badge(c.due_status) }}{% if c.partial %} <span class="badge b-partial">Partially paid</span>{% endif %}
+{% if c.overdue_days %} <span class="muted">{{ c.overdue_amount|money }} overdue by {{ c.overdue_days }} day(s)</span>{% endif %}
+{% if c.status=='Inactive' %} <span class="muted">· Inactive account</span>{% endif %}
+{% if msg %} · <form method="post" action="{{ url_for('reminder_prepare', cid=c.id) }}" class="inline">{{ csrf() }}<input type="hidden" name="type" value="WhatsApp"><button class="linkbtn">Prepare WhatsApp reminder</button></form>{% endif %}</p>
+<form class="filters" method="get">
+<select name="range">{% for k,l in [('all','All time'),('today','Today'),('7','Last 7 days'),('30','Last 30 days'),('month','This month'),('custom','Custom')] %}<option value="{{ k }}" {{ 'selected' if a.get('range','all')==k }}>{{ l }}</option>{% endfor %}</select>
+<input type="date" name="from" value="{{ a.get('from','') }}" aria-label="From"><input type="date" name="to" value="{{ a.get('to','') }}" aria-label="To">
+<select name="kind"><option value="">All entries</option><option value="credit" {{ 'selected' if a.get('kind')=='credit' }}>Credits only</option><option value="payment" {{ 'selected' if a.get('kind')=='payment' }}>Payments only</option></select>
+<button class="btn">Filter</button></form>
+<div class="card tw"><table><tr><th>Date</th><th>ID</th><th>Description</th><th>Mode</th><th>Due</th><th class="r">Credit</th><th class="r">Payment</th><th class="r">Balance</th><th class="noprint"></th></tr>
+{% for r in rows %}<tr class="{{ 'struck' if r.reversed }}"><td>{{ r.txn_date|dmy }}</td><td>{{ r.id|txn_code }}</td>
+<td>{{ r.description }}{% if r.type in ('ADJUSTMENT','REVERSAL') %} <small class="muted">[{{ r.type }}]</small>{% endif %}{% if r.reversed %} <small>[reversed]</small>{% endif %}</td>
+<td>{{ r.payment_mode or '' }}</td><td>{{ r.due_date|dmy if r.effect==1 else '' }}</td>
+<td class="r neg">{{ r.amount|money if r.effect==1 }}</td><td class="r pos">{{ r.amount|money if r.effect==-1 }}</td><td class="r"><b>{{ r.balance|money }}</b></td>
+<td class="noprint">{% if r.type!='REVERSAL' and not r.reversed %}<details><summary>Reverse</summary>
+<form method="post" action="{{ url_for('txn_reverse', tid=r.id) }}" data-confirm="Reverse {{ r.id|txn_code }}? This cannot be undone.">{{ csrf() }}<input name="reason" required maxlength="150" placeholder="Reason"><button class="btn">Reverse</button></form></details>{% endif %}</td></tr>
+{% else %}<tr><td colspan="9" class="muted">No entries for this filter.</td></tr>{% endfor %}
+<tr class="muted"><td colspan="9">Opening balance {{ c.opening_balance|money }}. Balances are cumulative, newest entry first. Mistakes are fixed by reversal, never deletion.</td></tr></table></div>
+<div class="card"><a href="{{ url_for('customer_edit', cid=c.id) }}">Edit customer</a></div>
+{% endblock %}

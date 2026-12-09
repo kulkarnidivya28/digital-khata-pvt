@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% from "macros.html" import csrf with context %}{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="card narrow"><h1>Digital Khata</h1><p class="muted">Log in to your shop's ledger.</p>
+<form method="post">{{ csrf() }}
+<label>Email<input type="email" name="email" required autofocus autocomplete="username"></label>
+<label>Password<input type="password" name="password" required autocomplete="current-password"></label>
+<button class="btn primary">Log in</button></form>
+<p class="muted">New shop? <a href="{{ url_for('register') }}">Create an account</a></p></div>
+{% endblock %}

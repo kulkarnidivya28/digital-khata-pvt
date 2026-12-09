@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% from "macros.html" import csrf with context %}{% block title %}Add entry{% endblock %}
+{% block content %}
+<div class="card narrow"><h1>Add entry</h1>
+{% if not custs %}<p class="muted">Add a customer first. <a href="{{ url_for('customer_add') }}">Add customer</a></p>{% else %}
+<form method="post" id="txform">{{ csrf() }}
+<div class="seg" role="radiogroup" aria-label="Entry type">
+{% for k, l in [('credit','Credit (goods given)'),('payment','Payment received'),('adjust','Adjustment')] %}
+<label><input type="radio" name="type" value="{{ k }}" {{ 'checked' if kind==k }}> {{ l }}</label>{% endfor %}</div>
+<label>Customer<select name="customer_id" id="cust" required><option value="">Select customer</option>
+{% for c in custs %}<option value="{{ c.id }}" data-bal="{{ bal[c.id]|money }}" {{ 'selected' if f.get('customer_id')|string==c.id|string }}>{{ c.name }} ({{ c.mobile }})</option>{% endfor %}</select></label>
+<p class="muted" id="balnote"></p>
+<label>Amount in rupees<input name="amount" inputmode="decimal" required value="{{ f.get('amount','') }}"></label>
+<label>Date<input type="date" name="txn_date" required max="{{ today }}" value="{{ f.get('txn_date') or today }}"></label>
+<label data-for="credit">Due date (blank = default days from date)<input type="date" name="due_date" value="{{ f.get('due_date','') }}"></label>
+<label data-for="payment">Payment mode<select name="payment_mode">{% for m in MODES %}<option {{ 'selected' if f.get('payment_mode')==m }}>{{ m }}</option>{% endfor %}</select></label>
+<label data-for="adjust">Direction<select name="direction"><option value="up" {{ 'selected' if f.get('direction')=='up' }}>Increase balance (customer owes more)</option><option value="down" {{ 'selected' if f.get('direction')=='down' }}>Decrease balance</option></select></label>
+<label>Description{% if kind=='adjust' %} (reason required){% endif %}<input name="description" maxlength="200" value="{{ f.get('description','') }}"></label>
+<label>Notes (optional)<input name="notes" maxlength="300" value="{{ f.get('notes','') }}"></label>
+{% if over %}<label class="chk warn"><input type="checkbox" name="confirm_over" value="1"> Record the extra {{ over|money }} as advance</label>{% endif %}
+<button class="btn primary">Save entry</button></form>{% endif %}</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% from "macros.html" import csrf, badge with context %}{% block title %}Customers{% endblock %}
+{% block content %}
+<div class="bar"><h1>Customers</h1><a class="btn primary" href="{{ url_for('customer_add') }}">Add customer</a></div>
+<form class="filters" method="get"><input name="q" value="{{ q }}" placeholder="Search name, mobile or ID" aria-label="Search"><button class="btn">Search</button></form>
+<div class="card tw">{% if custs %}<table><tr><th>ID</th><th>Customer</th><th>Mobile</th><th class="r">Balance</th><th>Due status</th><th>Account</th><th>Actions</th></tr>
+{% for c in custs %}<tr class="{{ 'dim' if c.status=='Inactive' }}"><td>{{ c.code }}</td><td>{{ c.name }}</td><td>{{ c.mobile }}</td>
+<td class="r {{ 'neg' if c.balance>0 else 'pos' }}">{{ c.balance|money }}</td><td>{{ badge(c.due_status) }}</td><td>{{ c.status }}</td>
+<td class="acts"><a href="{{ url_for('statement', cid=c.id) }}">Statement</a> <a href="{{ url_for('customer_edit', cid=c.id) }}">Edit</a>
+<form method="post" action="{{ url_for('customer_toggle', cid=c.id) }}" class="inline">{{ csrf() }}<button class="linkbtn">{{ 'Activate' if c.status=='Inactive' else 'Deactivate' }}</button></form></td></tr>{% endfor %}</table>
+{% else %}<p class="muted">No customers found. <a href="{{ url_for('customer_add') }}">Add your first customer</a>.</p>{% endif %}</div>
+{% endblock %}

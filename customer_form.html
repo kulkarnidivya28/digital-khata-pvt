@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% from "macros.html" import csrf with context %}{% block title %}{{ 'Edit' if c else 'Add' }} customer{% endblock %}
+{% block content %}
+<div class="card narrow"><h1>{{ 'Edit customer' if c else 'Add customer' }}</h1>
+<form method="post">{{ csrf() }}
+<label>Name<input name="name" required maxlength="80" value="{{ f.get('name','') }}" autofocus></label>
+<label>Mobile number<input name="mobile" required inputmode="numeric" maxlength="14" value="{{ f.get('mobile','') }}"></label>
+<label>Address (optional)<input name="address" maxlength="200" value="{{ f.get('address','') }}"></label>
+{% if has_tx %}<p class="muted">Opening balance ({{ c.opening_balance|money }}) is locked because this customer has transactions. Use an adjustment entry to correct it.</p>
+{% else %}<label>Opening balance in rupees (previous amount owed, optional)<input name="opening_balance" inputmode="decimal" value="{{ ('%.2f' % (f.get('opening_balance')|float / 100)) if f.get('opening_balance') is number else f.get('opening_balance','') }}"></label>{% endif %}
+{% if dup %}<label class="chk"><input type="checkbox" name="confirm_dup" value="1"> Save anyway (same mobile number as another customer)</label>{% endif %}
+<button class="btn primary">Save customer</button> <a class="btn" href="{{ url_for('customers') }}">Cancel</a></form></div>
+{% endblock %}
